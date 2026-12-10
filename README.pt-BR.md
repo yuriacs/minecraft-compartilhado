@@ -126,6 +126,12 @@ Quase tudo em **Opções** só funciona com o servidor fechado, porque mexe no r
 - Se o PC do host quebrar de vez no meio de uma sessão, perde-se o que foi jogado desde o último backup automático (até 20 minutos).
 - Se alguém assumir o servidor enquanto o host original ainda está jogando (por exemplo, só a internet dele caiu), o que for jogado no PC dele depois disso não é salvo.
 
+## Para desenvolvedores
+
+- `nucleo/`: o núcleo do programa, em Rust (`mcc.exe`). Ele faz todo o trabalho (trava, servidor, backups, saves, túnel, conexão direta, modpacks) e aceita os mesmos comandos do antigo `scripts/host.ps1`, então a janela (`scripts/gui.ps1`) usa o que estiver instalado. Compile com `cargo build --release` dentro de `nucleo/`; testes de unidade com `cargo test`.
+- `testes/cenarios.sh <mcc.exe>`: testes de cenário. Montam um grupo de teste com dois jogadores sobre um repositório local e um Discord falso, e conferem trava, assumir, sessão com backup automático, saves, compactação, configurações, modpacks, sessão interrompida, fechar quando esvaziar e janela que morre com o servidor aberto.
+- `testes/janela.ps1`: dirige a janela de verdade (hostear, comando, parar e salvar) sem ninguém clicar.
+
 ## Aviso
 
 Projeto independente, sem vínculo com a Mojang ou a Microsoft. Para rodar o servidor, cada host precisa aceitar a EULA do Minecraft.

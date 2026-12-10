@@ -128,6 +128,12 @@ Almost everything in **Options** only works with the server closed, because it c
 - If the host's PC breaks for good in the middle of a session, whatever was played since the latest automatic backup is lost (up to 20 minutes).
 - If someone takes over the server while the original host is still playing (for example, only their internet dropped), whatever is played on the original host's PC after that is not saved.
 
+## For developers
+
+- `nucleo/`: the program's core, in Rust (`mcc.exe`). It does all the work (lock, server, backups, saves, tunnel, direct connection, modpacks) and accepts the same commands as the older `scripts/host.ps1`, so the window (`scripts/gui.ps1`) uses whichever is installed. Build with `cargo build --release` inside `nucleo/`; unit tests with `cargo test`.
+- `testes/cenarios.sh <mcc.exe>`: scenario tests. They set up a test group with two players on a local repository and a fake Discord, and check locking, taking over, a session with automatic backups, saves, compacting, settings, modpacks, an interrupted session, closing when empty and a window that dies with the server open.
+- `testes/janela.ps1`: drives the real window (host, command, stop and save) without anyone clicking.
+
 ## Disclaimer
 
 Independent project, not affiliated with Mojang or Microsoft. To run the server, each host needs to accept the Minecraft EULA.

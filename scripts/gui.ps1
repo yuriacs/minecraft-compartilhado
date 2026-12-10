@@ -15,6 +15,11 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 
 $Root       = Split-Path -Parent $PSScriptRoot
 $HostScript = Join-Path $PSScriptRoot 'host.ps1'
+# Nucleo em Rust (mcc.exe), quando estiver instalado; sem ele, o host.ps1.
+$CoreExe = $null
+foreach ($candidate in @($env:MC_NUCLEO, (Join-Path $PSScriptRoot 'mcc.exe'), (Join-Path $env:LOCALAPPDATA 'Programs\MinecraftCompartilhado\mcc.exe'))) {
+    if ($candidate -and (Test-Path $candidate)) { $CoreExe = $candidate; break }
+}
 
 # ---------------------------------------------------------------- janela
 
@@ -518,8 +523,13 @@ function Start-HostScript($kind, $extraArgs) {
     if ($script:Proc) { return }
 
     $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = 'powershell.exe'
-    $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$HostScript`" -Gui -ParentPid $PID $extraArgs"
+    if ($CoreExe) {
+        $psi.FileName = $CoreExe
+        $psi.Arguments = "--pasta `"$Root`" -Gui -ParentPid $PID $extraArgs"
+    } else {
+        $psi.FileName = 'powershell.exe'
+        $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$HostScript`" -Gui -ParentPid $PID $extraArgs"
+    }
     $psi.WorkingDirectory = $Root
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true

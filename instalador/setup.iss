@@ -45,6 +45,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "launcher.ps1"; DestDir: "{app}"; Flags: ignoreversion
+; nucleo em Rust: a janela usa ele no lugar do scripts\host.ps1 do grupo
+Source: "..\nucleo\target\release\mcc.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "app.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 

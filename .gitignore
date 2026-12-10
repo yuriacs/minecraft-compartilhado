@@ -23,3 +23,9 @@ server/*.log
 
 # Instalador gerado localmente
 dist/
+
+# Compilacao do nucleo em Rust
+nucleo/target/
+
+# Nucleo em Rust colocado a mao na pasta scripts (cada PC instala o seu)
+scripts/*.exe

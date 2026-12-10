@@ -45,6 +45,16 @@ jobs:
             if ($erros.Count -gt 0) { $erros | Format-List; throw "$arquivo tem erro de sintaxe" }
           }
 
+      - name: Testar e compilar o nucleo (Rust)
+        shell: pwsh
+        working-directory: nucleo
+        run: |
+          cargo test --release
+          if ($LASTEXITCODE -ne 0) { throw 'Os testes do nucleo falharam' }
+          cargo build --release
+          if ($LASTEXITCODE -ne 0) { throw 'A compilacao do nucleo falhou' }
+          & .\target\release\mcc.exe --versao
+
       - name: Compilar o instalador
         shell: pwsh
         run: |
@@ -57,7 +67,7 @@ jobs:
           $setup = (Resolve-Path dist\MinecraftCompartilhado-Setup.exe).Path
           Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=desktopicon' -Wait
           $app = Join-Path $env:LOCALAPPDATA 'Programs\MinecraftCompartilhado'
-          foreach ($arquivo in 'launcher.ps1', 'app.ico', 'LICENSE.txt', 'unins000.exe') {
+          foreach ($arquivo in 'launcher.ps1', 'mcc.exe', 'app.ico', 'LICENSE.txt', 'unins000.exe') {
             if (-not (Test-Path (Join-Path $app $arquivo))) { throw "Faltou instalar: $arquivo" }
           }
           $atalho = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Minecraft Compartilhado.lnk'
