@@ -45,17 +45,19 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "launcher.ps1"; DestDir: "{app}"; Flags: ignoreversion
+; abre a janela sem console (o atalho do powershell.exe abria um prompt)
+Source: "..\nucleo\target\release\MinecraftCompartilhado.exe"; DestDir: "{app}"; Flags: ignoreversion
 ; nucleo em Rust: a janela usa ele no lugar do scripts\host.ps1 do grupo
 Source: "..\nucleo\target\release\mcc.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "app.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{#PowerShell}"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\launcher.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\app.ico"; Comment: "{cm:AppComment}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{#PowerShell}"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\launcher.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\app.ico"; Comment: "{cm:AppComment}"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\MinecraftCompartilhado.exe"; WorkingDir: "{app}"; IconFilename: "{app}\app.ico"; Comment: "{cm:AppComment}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\MinecraftCompartilhado.exe"; WorkingDir: "{app}"; IconFilename: "{app}\app.ico"; Comment: "{cm:AppComment}"; Tasks: desktopicon
 
 [Run]
-Filename: "{#PowerShell}"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\launcher.ps1"""; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\MinecraftCompartilhado.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
 [Messages]
 en.FinishedLabel=[name] was installed. The first time you open it, it asks for your group's link and downloads the server.

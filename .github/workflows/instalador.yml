@@ -67,14 +67,14 @@ jobs:
           $setup = (Resolve-Path dist\MinecraftCompartilhado-Setup.exe).Path
           Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=desktopicon' -Wait
           $app = Join-Path $env:LOCALAPPDATA 'Programs\MinecraftCompartilhado'
-          foreach ($arquivo in 'launcher.ps1', 'mcc.exe', 'app.ico', 'LICENSE.txt', 'unins000.exe') {
+          foreach ($arquivo in 'launcher.ps1', 'mcc.exe', 'MinecraftCompartilhado.exe', 'app.ico', 'LICENSE.txt', 'unins000.exe') {
             if (-not (Test-Path (Join-Path $app $arquivo))) { throw "Faltou instalar: $arquivo" }
           }
           $atalho = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Minecraft Compartilhado.lnk'
           if (-not (Test-Path $atalho)) { throw 'Faltou o atalho do menu Iniciar' }
           $alvo = (New-Object -ComObject WScript.Shell).CreateShortcut($atalho)
           "Atalho: $($alvo.TargetPath) $($alvo.Arguments)"
-          if ($alvo.Arguments -notlike '*launcher.ps1*') { throw 'O atalho nao aponta para o launcher' }
+          if ($alvo.TargetPath -notlike '*MinecraftCompartilhado.exe') { throw 'O atalho nao aponta para o MinecraftCompartilhado.exe' }
 
           Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
           Start-Sleep -Seconds 3

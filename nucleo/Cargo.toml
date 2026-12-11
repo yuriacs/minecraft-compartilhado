@@ -1,6 +1,6 @@
 [package]
 name = "minecraft-compartilhado"
-version = "2.0.0"
+version = "2.0.1"
 edition = "2021"
 description = "Nucleo do Minecraft Compartilhado: servidor de Minecraft hosteado em rodizio, com o mundo no GitHub"
 license = "MIT"
@@ -8,6 +8,11 @@ license = "MIT"
 [[bin]]
 name = "mcc"
 path = "src/main.rs"
+
+# abre a janela do programa sem console (o atalho do menu Iniciar aponta para ele)
+[[bin]]
+name = "MinecraftCompartilhado"
+path = "src/abrir.rs"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
@@ -19,7 +24,7 @@ sha2 = "0.10"
 regex = "1"
 chrono = "0.4"
 if-addrs = "0.13"
-windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Power", "Win32_System_Threading", "Win32_System_Console"] }
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Power", "Win32_System_Threading", "Win32_System_Console", "Win32_UI_WindowsAndMessaging"] }
 
 [profile.release]
 lto = true
