@@ -36,15 +36,6 @@ jobs:
           if ($env:GITHUB_REF_TYPE -eq 'tag') { $versao = $env:GITHUB_REF_NAME.TrimStart('v') }
           "versao=$versao" >> $env:GITHUB_OUTPUT
 
-      - name: Conferir os scripts
-        shell: powershell
-        run: |
-          foreach ($arquivo in 'scripts\gui.ps1', 'scripts\host.ps1') {
-            $erros = $null
-            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $arquivo), [ref]$null, [ref]$erros)
-            if ($erros.Count -gt 0) { $erros | Format-List; throw "$arquivo tem erro de sintaxe" }
-          }
-
       - name: Testar e compilar o nucleo (Rust)
         shell: pwsh
         working-directory: nucleo

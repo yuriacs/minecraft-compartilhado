@@ -169,6 +169,10 @@ async function finished(code) {
   } else {
     log('');
     if (S.closeWhenDone) { invoke('sair'); return; }
+    if (S.exitAfter) {
+      S.exitAfter = false;
+      if (code === 0) { invoke('sair'); return; }
+    }
     start('status', ['-Status']);   // mostra o resultado real depois de hostear/salvar
   }
 }
@@ -375,7 +379,7 @@ function menuItems() {
   items.push([st.direta ? T('Conexão direta: ligada...', 'Direct connection: on...') : T('Conexão direta (porta no roteador)...', 'Direct connection (router port)...'), directDialog, true]);
   if (st.versaoNova) {
     items.push('-');
-    items.push([T(`Atualizar o programa para a versão ${st.versaoNova}...`, `Update the program to version ${st.versaoNova}...`), updateDialog, true, 'destaque']);
+    items.push([T(`Atualizar o programa para a versão ${st.versaoNova}...`, `Update the program to version ${st.versaoNova}...`), updateDialog, false, 'destaque']);
   }
   return items;
 }
@@ -476,9 +480,12 @@ async function directDialog() {
 
 async function updateDialog() {
   const v = S.status.versaoNova;
-  if (await perguntar(T(`Atualizar o programa do grupo para a versão ${v}?\n\nA atualização vale para todos do grupo. Depois, feche e abra o programa de novo.`,
-                        `Update the group's program to version ${v}?\n\nThe update applies to everyone in the group. Afterwards, close and reopen the program.`)))
-    maint(T('Atualizando o programa...', 'Updating the program...'), T('Baixando a versão nova e gravando para o grupo todo.', 'Downloading the new version and saving it for the whole group.'), ['-UpdateProgram']);
+  if (busy()) return;
+  if (await perguntar(T(`Baixar e instalar a versão ${v} do programa neste PC?\n\nO programa fecha para o instalador poder atualizá-lo. O mundo e a configuração do grupo não mudam. Cada pessoa do grupo atualiza no próprio PC.`,
+                        `Download and install version ${v} of the program on this PC?\n\nThe program closes so the installer can update it. The world and the group settings don't change. Each person in the group updates on their own PC.`))) {
+    S.exitAfter = true;
+    maint(T('Atualizando o programa...', 'Updating the program...'), T('Baixando o instalador da versão nova.', 'Downloading the installer for the new version.'), ['-UpdateProgram']);
+  }
 }
 
 // ---- lista clicavel usada por varios dialogos

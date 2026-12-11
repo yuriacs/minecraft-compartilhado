@@ -346,8 +346,8 @@ impl App {
         }
         self.autoclose_minutes = local["fecharVazioMinutos"].as_u64().unwrap_or(0) as u32;
 
-        let version_file = self.root.join("scripts").join("versao.txt");
-        self.program_version = std::fs::read_to_string(version_file).unwrap_or_default().trim().to_string();
+        // a versao do programa instalado neste PC (MC_TESTE_VERSAO serve para testes)
+        self.program_version = std::env::var("MC_TESTE_VERSAO").unwrap_or_else(|_| env!("CARGO_PKG_VERSION").to_string());
         self.config = config.as_object().cloned().unwrap_or_default();
     }
 

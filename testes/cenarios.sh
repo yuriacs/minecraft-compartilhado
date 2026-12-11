@@ -6,7 +6,7 @@
 # sessao com backup automatico, plugins, saves, compactar, configuracoes,
 # modpacks, fechar quando esvaziar e janela que morre com o servidor aberto.
 #
-# Uso:  testes/cenarios.sh <mcc.exe ou host.ps1> [pasta de trabalho]
+# Uso:  testes/cenarios.sh <mcc.exe> [pasta de trabalho]
 #   MC_TESTE_CACHE=<pasta>  pasta com .runtime/java-25 e server/paper-*.jar ja
 #                           baixados, para nao baixar de novo (opcional).
 #   MC_TESTE_SO=<nomes>     roda so os blocos citados (ex.: "basico saves").
@@ -23,10 +23,8 @@ OUT=""
 CODE=0
 DISCORD_PORT=8771
 
-case "$IMPL" in
-    *.ps1) KIND=ps ;;
-    *) KIND=rust; IMPL="$(cd "$(dirname "$IMPL")" && pwd)/$(basename "$IMPL")" ;;
-esac
+IMPL="$(cd "$(dirname "$IMPL")" && pwd)/$(basename "$IMPL")"
+KIND=rust
 
 ok() { echo "  ok      $1"; PASS=$((PASS + 1)); }
 bad() {
@@ -41,11 +39,7 @@ want() { case " ${MC_TESTE_SO:-tudo} " in *" tudo "* | *" $1 "*) echo; echo "## 
 # roda o nucleo numa pasta de jogador; a entrada vem do que estiver no stdin
 run() {
     local folder="$1"; shift
-    if [ "$KIND" = ps ]; then
-        OUT=$(powershell -NoProfile -ExecutionPolicy Bypass -File "$folder/scripts/host.ps1" "$@" 2>&1)
-    else
-        OUT=$("$IMPL" --pasta "$folder" "$@" 2>&1)
-    fi
+    OUT=$("$IMPL" --pasta "$folder" "$@" 2>&1)
     CODE=$?
 }
 
@@ -73,7 +67,6 @@ io.open(p, 'w', encoding='utf-8').write(json.dumps(c, indent=2) + '\n')
 EOF
     printf 'server-port=25599\nwhite-list=false\n' > server/server.properties
     printf 'eula=true\n' > server/eula.txt
-    printf '0.9.0\n' > scripts/versao.txt
     git add -A && git -c user.name=Teste -c user.email=t@example.invalid commit -q -m "Grupo de teste"
     git push -q origin HEAD:main
 )
@@ -133,11 +126,7 @@ if want sessao; then
     check "assumir recusado: sai sem mudar nada" test "$CODE" -eq 1
 
     # assumir de verdade: sessao com backup automatico (a cada 30 s)
-    OUT=$( { echo s; sleep 110; echo stop; } | if [ "$KIND" = ps ]; then
-        powershell -NoProfile -ExecutionPolicy Bypass -File "$A/scripts/host.ps1" -Force 2>&1
-    else
-        "$IMPL" --pasta "$A" -Force 2>&1
-    fi )
+    OUT=$( { echo s; sleep 110; echo stop; } | "$IMPL" --pasta "$A" -Force 2>&1 )
     printf '%s\n' "$OUT" > "$WORK/sessao.log"
     check "sessao: servidor abriu" has '\]: Done \('
     check "sessao: backup automatico enviado" remote_log_has_backup
@@ -207,8 +196,12 @@ teste.gl.joinmc.link
     check "trocar para Fabric com mundo novo" bash -c "grep -q '\"tipoServidor\": *\"fabric\"' '$A/scripts/config.json'"
     run "$A" -SetServer "paper|26.3|mundo-novo" < /dev/null
     check "voltar para Paper" bash -c "grep -q '\"tipoServidor\": *\"paper\"' '$A/scripts/config.json'"
-    run "$A" -UpdateProgram < /dev/null
-    check "atualizar o programa (da versao publicada)" bash -c "[ \"\$(tr -d '\r\n' < '$A/scripts/versao.txt')\" != '0.9.0' ]"
+    MC_TESTE_VERSAO=99.0.0 run "$A" -Status -Gui < /dev/null
+    check "versao instalada mais nova: sem aviso de atualizacao" has '"versaoNova":""'
+    MC_TESTE_VERSAO=0.9.0 run "$A" -Status -Gui < /dev/null
+    check "versao instalada antiga: avisa a versao publicada" has '"versaoNova":"[0-9]'
+    MC_TESTE_VERSAO=99.0.0 run "$A" -UpdateProgram < /dev/null
+    check "atualizar ja na mais recente: nao baixa nada" has 'vers..?o mais recente'
 fi
 
 # ---------------------------------------------------------------- modpacks
@@ -249,11 +242,7 @@ if want quedas; then
     check "enviar sessao pendente" bash -c "git -C '$WORK/remote.git' cat-file -e main:server/depois.txt && ! git -C '$WORK/remote.git' cat-file -e main:host.lock.json"
 
     printf '{"idioma":"pt","fecharVazioMinutos":1}' > "$A/.runtime/local.json"
-    OUT=$( { sleep 240; } | if [ "$KIND" = ps ]; then
-        powershell -NoProfile -ExecutionPolicy Bypass -File "$A/scripts/host.ps1" 2>&1
-    else
-        "$IMPL" --pasta "$A" 2>&1
-    fi )
+    OUT=$( { sleep 240; } | "$IMPL" --pasta "$A" 2>&1 )
     check "fechar sozinho quando vazio" has 'Ningu..?m online h..?.? 1 minutos'
     check "discord: fechou sozinho" discord_has 'fechou sozinho por ficar vazio'
     printf '{"idioma":"pt"}' > "$A/.runtime/local.json"
@@ -262,11 +251,7 @@ if want quedas; then
     sleep 600 &
     window=$!
     ( sleep 45; kill $window ) &
-    OUT=$( { sleep 200; } | if [ "$KIND" = ps ]; then
-        powershell -NoProfile -ExecutionPolicy Bypass -File "$A/scripts/host.ps1" -Gui -ParentPid "$(cat /proc/$window/winpid 2> /dev/null || echo $window)" 2>&1
-    else
-        "$IMPL" --pasta "$A" -Gui -ParentPid "$(cat /proc/$window/winpid 2> /dev/null || echo $window)" 2>&1
-    fi )
+    OUT=$( { sleep 200; } | "$IMPL" --pasta "$A" -Gui -ParentPid "$(cat /proc/$window/winpid 2> /dev/null || echo $window)" 2>&1 )
     check "janela morta: servidor fecha e salva" has 'Mundo salvo e trava liberada'
 fi
 

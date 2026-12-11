@@ -128,11 +128,10 @@ Quase tudo em **Opções** só funciona com o servidor fechado, porque mexe no r
 
 ## Para desenvolvedores
 
-- `nucleo/`: o núcleo do programa, em Rust (`mcc.exe`). Ele faz todo o trabalho (trava, servidor, backups, saves, túnel, conexão direta, modpacks) e aceita os mesmos comandos do antigo `scripts/host.ps1`, então a janela antiga (`scripts/gui.ps1`) usa o que estiver instalado. Compile com `cargo build --release` dentro de `nucleo/`; testes de unidade com `cargo test`.
-- `app/`: a janela do programa, em Tauri (`MinecraftCompartilhado.exe`): HTML/CSS/JS em `app/ui`, Rust em `app/src-tauri`. Ela roda o `mcc.exe` para tudo que mexe no servidor, do mesmo jeito que a janela antiga em PowerShell fazia. Compile com `cargo build --release` dentro de `app/src-tauri` (precisa do WebView2, que já vem no Windows 10 e 11).
+- `nucleo/`: o núcleo do programa, em Rust (`mcc.exe`). Ele faz todo o trabalho (trava, servidor, backups, saves, túnel, conexão direta, modpacks) e a janela o roda para tudo que mexe no servidor. Compile com `cargo build --release` dentro de `nucleo/`; testes de unidade com `cargo test`.
+- `app/`: a janela do programa, em Tauri (`MinecraftCompartilhado.exe`): HTML/CSS/JS em `app/ui`, Rust em `app/src-tauri`. Ela roda o `mcc.exe` para tudo que mexe no servidor, com os mesmos comandos e a mesma saída que o núcleo sempre teve. Compile com `cargo build --release` dentro de `app/src-tauri` (precisa do WebView2, que já vem no Windows 10 e 11).
 - `testes/cdp.mjs`: dirige a janela em Tauri pelo protocolo de depuração do WebView2, para testes (abra a janela com `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` e com `MC_DADOS` apontando para uma pasta de configuração de teste).
 - `testes/cenarios.sh <mcc.exe>`: testes de cenário. Montam um grupo de teste com dois jogadores sobre um repositório local e um Discord falso, e conferem trava, assumir, sessão com backup automático, saves, compactação, configurações, modpacks, sessão interrompida, fechar quando esvaziar e janela que morre com o servidor aberto.
-- `testes/janela.ps1`: dirige a janela de verdade (hostear, comando, parar e salvar) sem ninguém clicar.
 
 ## Aviso
 

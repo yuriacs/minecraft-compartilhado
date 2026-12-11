@@ -1,7 +1,7 @@
 //! Modos de manutencao: tudo que nao e hostear. Cada um faz uma tarefa e
 //! encerra o programa.
 
-use crate::app::{text, version_newer, App, ICON_CLOSED, ICON_OPEN, ICON_SWAP, PROGRAM_REPO};
+use crate::app::{text, App, ICON_CLOSED, ICON_OPEN, ICON_SWAP, PROGRAM_REPO};
 use crate::java::{self, type_label};
 use crate::out::{emit, fail, gui, line, say};
 use crate::{net, pack};
@@ -550,17 +550,10 @@ pub fn save_changes(app: &App, message: &str) {
 
 // ---------------------------------------------------------------- atualizar o programa
 
-fn powershell_syntax_ok(path: &Path) -> bool {
-    let literal = path.to_string_lossy().replace('\'', "''");
-    let script = format!("$e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile('{literal}',[ref]$null,[ref]$e); $e.Count");
-    let output = java::hidden(std::process::Command::new("powershell").args(["-NoProfile", "-Command", &script]))
-        .stdin(std::process::Stdio::null())
-        .output();
-    output.map(|o| String::from_utf8_lossy(&o.stdout).trim() == "0").unwrap_or(false)
-}
-
+/// Baixa o instalador da versao mais nova e o abre. O programa e instalado em
+/// cada PC (nao vai mais no repositorio do grupo): o instalador atualiza por
+/// cima, e a janela fecha para ele poder trocar os arquivos.
 pub fn update_program(app: &App) {
-    app.assert_idle(&t!("atualizar o programa", "update the program"));
     let _ = std::fs::remove_file(app.runtime_dir.join("versao-check.json"));
     let latest = app.newer_program_version();
     if latest.is_empty() {
@@ -568,50 +561,25 @@ pub fn update_program(app: &App) {
         say(&t!("O programa já está na versão mais recente ({current}).", "The program is already on the latest version ({current})."));
         return;
     }
-    say(&t!("Baixando a versão {latest} do programa...", "Downloading version {latest} of the program..."));
-    let staging = app.runtime_dir.join("atualizacao");
-    let _ = std::fs::remove_dir_all(&staging);
-    let files = ["host.ps1", "gui.ps1", "app.ico", "versao.txt"];
-    let downloaded = (|| -> Result<(), String> {
-        for file in files {
-            let url = format!("https://raw.githubusercontent.com/{PROGRAM_REPO}/v{latest}/scripts/{file}");
-            net::download(&url, &staging.join(file))?;
+    say(&t!("Baixando o instalador da versão {latest}...", "Downloading the installer for version {latest}..."));
+    let target = std::env::temp_dir().join(format!("MinecraftCompartilhado-Setup-{latest}.exe"));
+    let url = format!("https://github.com/{PROGRAM_REPO}/releases/download/v{latest}/MinecraftCompartilhado-Setup.exe");
+    let size = net::download(&url, &target).and_then(|_| std::fs::metadata(&target).map(|m| m.len()).map_err(|e| e.to_string()));
+    match size {
+        Ok(bytes) if bytes > 1_000_000 => {}
+        other => {
+            let _ = std::fs::remove_file(&target);
+            let error = other.err().unwrap_or_else(|| t!("arquivo incompleto", "incomplete file"));
+            fail(&t!("Não consegui baixar o instalador. Nada foi alterado. ({error})", "Couldn't download the installer. Nothing was changed. ({error})"));
         }
-        // nao troca nada se algum script vier quebrado
-        for file in ["host.ps1", "gui.ps1"] {
-            if !powershell_syntax_ok(&staging.join(file)) {
-                return Err(t!("{file} veio com erro", "{file} came with errors"));
-            }
-        }
-        if std::fs::read_to_string(staging.join("versao.txt")).unwrap_or_default().trim() != latest {
-            return Err(t!("a versão baixada não confere", "the downloaded version does not match"));
-        }
-        Ok(())
-    })();
-    if let Err(error) = downloaded {
-        let _ = std::fs::remove_dir_all(&staging);
-        fail(&t!("Não consegui baixar a atualização. Nada foi alterado. ({error})", "Couldn't download the update. Nothing was changed. ({error})"));
     }
-    let scripts = app.root.join("scripts");
-    for file in files {
-        let _ = std::fs::copy(staging.join(file), scripts.join(file));
-    }
-    let _ = std::fs::remove_dir_all(&staging);
-    app.git_or_fail(&["add", "-A", "--", "scripts"]);
-    if app.nothing_staged() {
-        say(&t!("O programa já estava igual à versão mais recente.", "The program was already the same as the latest version."));
-        return;
-    }
-    app.commit(&format!("Atualiza o programa para a versao {latest} (por {})", app.me)).unwrap_or_else(|e| fail(&e));
-    if !app.push_with_retry() {
-        let _ = app.git(&["reset", "--hard", "--quiet", "HEAD~1"]);
-        fail(&t!("Não consegui enviar a atualização para o GitHub. Nada foi alterado.", "Couldn't upload the update to GitHub. Nothing was changed."));
+    if let Err(error) = std::process::Command::new(&target).spawn() {
+        fail(&t!("Não consegui abrir o instalador ({error}).", "Couldn't open the installer ({error})."));
     }
     say(&t!(
-        "Programa atualizado para a versão {latest}. Feche e abra o programa de novo.",
-        "Program updated to version {latest}. Close and reopen the program."
+        "Instalador da versão {latest} aberto. Siga os passos dele; o programa fecha agora para ser atualizado.",
+        "Installer for version {latest} opened. Follow its steps; the program closes now so it can be updated."
     ));
-    let _ = version_newer; // (mantem o uso explicito da comparacao de versoes neste modulo)
 }
 
 // ---------------------------------------------------------------- saves

@@ -130,11 +130,10 @@ Almost everything in **Options** only works with the server closed, because it c
 
 ## For developers
 
-- `nucleo/`: the program's core, in Rust (`mcc.exe`). It does all the work (lock, server, backups, saves, tunnel, direct connection, modpacks) and accepts the same commands as the older `scripts/host.ps1`, so the older window (`scripts/gui.ps1`) uses whichever is installed. Build with `cargo build --release` inside `nucleo/`; unit tests with `cargo test`.
-- `app/`: the program's window, in Tauri (`MinecraftCompartilhado.exe`): HTML/CSS/JS in `app/ui`, Rust in `app/src-tauri`. It runs `mcc.exe` for everything that touches the server, the same way the older PowerShell window did. Build with `cargo build --release` inside `app/src-tauri` (it needs the WebView2 runtime, which comes with Windows 10 and 11).
+- `nucleo/`: the program's core, in Rust (`mcc.exe`). It does all the work (lock, server, backups, saves, tunnel, direct connection, modpacks) and the window runs it for everything that touches the server. Build with `cargo build --release` inside `nucleo/`; unit tests with `cargo test`.
+- `app/`: the program's window, in Tauri (`MinecraftCompartilhado.exe`): HTML/CSS/JS in `app/ui`, Rust in `app/src-tauri`. It runs `mcc.exe` for everything that touches the server, with the same commands and output protocol the core has always had. Build with `cargo build --release` inside `app/src-tauri` (it needs the WebView2 runtime, which comes with Windows 10 and 11).
 - `testes/cdp.mjs`: drives the Tauri window through the WebView2 debugging protocol, for tests (open the window with `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333`, and with `MC_DADOS` pointing to a test settings folder).
 - `testes/cenarios.sh <mcc.exe>`: scenario tests. They set up a test group with two players on a local repository and a fake Discord, and check locking, taking over, a session with automatic backups, saves, compacting, settings, modpacks, an interrupted session, closing when empty and a window that dies with the server open.
-- `testes/janela.ps1`: drives the real window (host, command, stop and save) without anyone clicking.
 
 ## Disclaimer
 

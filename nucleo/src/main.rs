@@ -3,7 +3,7 @@
 //!
 //! Este e o nucleo, que faz todo o trabalho: reservar o servidor (a trava),
 //! abrir o Minecraft, fazer os backups, enviar o mundo e as tarefas de
-//! manutencao. Ele aceita os mesmos comandos do antigo scripts\host.ps1, para a
+//! manutencao. Ele aceita os mesmos comandos do antigo nucleo em PowerShell, para a
 //! janela do programa poder usar um ou outro sem mudar nada.
 //!
 //! Uso: mcc [--pasta <pasta do grupo>] [-Gui] [-ParentPid N] [modo]

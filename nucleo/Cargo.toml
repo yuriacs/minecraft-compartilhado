@@ -1,6 +1,6 @@
 [package]
 name = "minecraft-compartilhado"
-version = "2.1.0"
+version = "2.2.0"
 edition = "2021"
 description = "Nucleo do Minecraft Compartilhado: servidor de Minecraft hosteado em rodizio, com o mundo no GitHub"
 license = "MIT"
