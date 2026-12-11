@@ -1,6 +1,6 @@
 [package]
 name = "minecraft-compartilhado"
-version = "2.0.1"
+version = "2.1.0"
 edition = "2021"
 description = "Nucleo do Minecraft Compartilhado: servidor de Minecraft hosteado em rodizio, com o mundo no GitHub"
 license = "MIT"
@@ -10,9 +10,6 @@ name = "mcc"
 path = "src/main.rs"
 
 # abre a janela do programa sem console (o atalho do menu Iniciar aponta para ele)
-[[bin]]
-name = "MinecraftCompartilhado"
-path = "src/abrir.rs"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

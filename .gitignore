@@ -29,3 +29,8 @@ nucleo/target/
 
 # Nucleo em Rust colocado a mao na pasta scripts (cada PC instala o seu)
 scripts/*.exe
+
+# Janela em Tauri
+app/node_modules/
+app/src-tauri/target/
+app/src-tauri/gen/

@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "A janela principal pode ouvir os avisos do nucleo e chamar os comandos do programa.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

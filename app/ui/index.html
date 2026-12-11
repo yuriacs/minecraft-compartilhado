@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft Compartilhado</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- janela principal -->
+  <main id="principal" hidden>
+    <header>
+      <img src="icone.png" alt="" width="28" height="28">
+      <h1>Minecraft Compartilhado</h1>
+    </header>
+
+    <section class="cartao">
+      <span id="ponto" class="ponto"></span>
+      <div class="cartao-texto">
+        <h2 id="titulo"></h2>
+        <p id="detalhe"></p>
+        <div id="linhaEndereco" class="endereco" hidden>
+          <code id="endereco"></code>
+          <button id="copiar" class="botao"></button>
+        </div>
+      </div>
+    </section>
+
+    <div class="acoes">
+      <button id="primario" class="botao"></button>
+      <button id="secundario" class="botao"></button>
+      <span class="espaco"></span>
+      <div class="menu-caixa">
+        <button id="opcoes" class="botao"></button>
+        <div id="menu" class="menu" hidden></div>
+      </div>
+      <button id="atualizar" class="botao"></button>
+    </div>
+
+    <div class="meio">
+      <pre id="log"></pre>
+      <aside id="jogadores" hidden>
+        <h3 id="tituloJogadores"></h3>
+        <ul id="listaJogadores"></ul>
+        <label for="nick" id="rotuloNick"></label>
+        <input id="nick" autocomplete="off" spellcheck="false">
+        <div class="grade">
+          <button class="botao pequeno" data-comando="whitelist add {0}" data-texto="whitelistAdd"></button>
+          <button class="botao pequeno" data-comando="whitelist remove {0}" data-texto="whitelistRemove"></button>
+          <button class="botao pequeno" data-comando="op {0}" data-texto="op"></button>
+          <button class="botao pequeno" data-comando="deop {0}" data-texto="deop"></button>
+        </div>
+        <button class="botao pequeno largo" data-comando="kick {0}" data-texto="kick"></button>
+        <label class="marcar"><input type="checkbox" id="whitelist"> <span id="rotuloWhitelist"></span></label>
+      </aside>
+    </div>
+
+    <div class="comando">
+      <input id="comando" autocomplete="off" spellcheck="false">
+      <button id="enviar" class="botao"></button>
+    </div>
+  </main>
+
+  <!-- primeira vez neste PC -->
+  <main id="configuracao" hidden>
+    <header>
+      <img src="icone.png" alt="" width="28" height="28">
+      <h1 id="cfgTitulo"></h1>
+    </header>
+    <p id="cfgIntro" class="dica grande"></p>
+    <label for="cfgRepo" id="cfgRotuloRepo"></label>
+    <p id="cfgDicaRepo" class="dica"></p>
+    <input id="cfgRepo" autocomplete="off" spellcheck="false">
+    <label for="cfgNick" id="cfgRotuloNick"></label>
+    <p id="cfgDicaNick" class="dica"></p>
+    <input id="cfgNick" autocomplete="off" spellcheck="false">
+    <label for="cfgPasta" id="cfgRotuloPasta"></label>
+    <p id="cfgDicaPasta" class="dica"></p>
+    <input id="cfgPasta" autocomplete="off" spellcheck="false">
+    <div id="cfgAviso" class="aviso" hidden></div>
+    <button id="cfgEntrar" class="botao verde"></button>
+  </main>
+
+  <!-- dialogos -->
+  <div id="fundo" class="fundo" hidden>
+    <div id="caixa" class="caixa" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

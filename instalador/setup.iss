@@ -3,15 +3,14 @@
 ; Gerado automaticamente pelo GitHub Actions (.github/workflows/instalador.yml)
 ; a cada versao; o resultado fica na pagina de Releases do repositorio.
 ;
-; O que ele instala: o programa de primeiro uso (launcher.ps1), o icone e os
-; atalhos. Nao pede permissao de administrador: tudo fica na pasta do usuario.
+; O que ele instala: a janela (MinecraftCompartilhado.exe, em Tauri), o nucleo
+; (mcc.exe), o icone e os atalhos. Nao pede permissao de administrador: tudo fica na pasta do usuario.
 ; O mundo do grupo NAO vem aqui; ele e baixado depois, do repositorio do grupo.
 
 #define AppName "Minecraft Compartilhado"
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
-#define PowerShell "{win}\System32\WindowsPowerShell\v1.0\powershell.exe"
 
 [Setup]
 AppId={{6B2E4F0A-3C1D-4E7B-9A52-7D0C8F1E2B43}
@@ -44,13 +43,20 @@ Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "launcher.ps1"; DestDir: "{app}"; Flags: ignoreversion
-; abre a janela sem console (o atalho do powershell.exe abria um prompt)
-Source: "..\nucleo\target\release\MinecraftCompartilhado.exe"; DestDir: "{app}"; Flags: ignoreversion
-; nucleo em Rust: a janela usa ele no lugar do scripts\host.ps1 do grupo
+; a janela do programa (Tauri), sem PowerShell
+Source: "..\app\src-tauri\target\release\MinecraftCompartilhado.exe"; DestDir: "{app}"; Flags: ignoreversion
+; o nucleo em Rust, que a janela usa para tudo que mexe no servidor
 Source: "..\nucleo\target\release\mcc.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "app.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+
+[InstallDelete]
+; a janela antiga, em PowerShell, de versoes anteriores
+Type: files; Name: "{app}\launcher.ps1"
+
+[UninstallDelete]
+; dados internos da janela (WebView2)
+Type: filesandordirs; Name: "{localappdata}\io.github.yuriacs.minecraftcompartilhado"
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\MinecraftCompartilhado.exe"; WorkingDir: "{app}"; IconFilename: "{app}\app.ico"; Comment: "{cm:AppComment}"

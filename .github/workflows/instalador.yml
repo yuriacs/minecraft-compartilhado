@@ -39,7 +39,7 @@ jobs:
       - name: Conferir os scripts
         shell: powershell
         run: |
-          foreach ($arquivo in 'instalador\launcher.ps1', 'scripts\gui.ps1', 'scripts\host.ps1') {
+          foreach ($arquivo in 'scripts\gui.ps1', 'scripts\host.ps1') {
             $erros = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $arquivo), [ref]$null, [ref]$erros)
             if ($erros.Count -gt 0) { $erros | Format-List; throw "$arquivo tem erro de sintaxe" }
@@ -55,6 +55,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'A compilacao do nucleo falhou' }
           & .\target\release\mcc.exe --versao
 
+      - name: Compilar a janela (Tauri)
+        shell: pwsh
+        working-directory: app/src-tauri
+        run: |
+          cargo build --release
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
       - name: Compilar o instalador
         shell: pwsh
         run: |
@@ -67,7 +74,7 @@ jobs:
           $setup = (Resolve-Path dist\MinecraftCompartilhado-Setup.exe).Path
           Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=desktopicon' -Wait
           $app = Join-Path $env:LOCALAPPDATA 'Programs\MinecraftCompartilhado'
-          foreach ($arquivo in 'launcher.ps1', 'mcc.exe', 'MinecraftCompartilhado.exe', 'app.ico', 'LICENSE.txt', 'unins000.exe') {
+          foreach ($arquivo in 'mcc.exe', 'MinecraftCompartilhado.exe', 'app.ico', 'LICENSE.txt', 'unins000.exe') {
             if (-not (Test-Path (Join-Path $app $arquivo))) { throw "Faltou instalar: $arquivo" }
           }
           $atalho = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Minecraft Compartilhado.lnk'
@@ -78,7 +85,7 @@ jobs:
 
           Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
           Start-Sleep -Seconds 3
-          if (Test-Path (Join-Path $app 'launcher.ps1')) { throw 'A desinstalacao deixou o programa para tras' }
+          if (Test-Path (Join-Path $app 'MinecraftCompartilhado.exe')) { throw 'A desinstalacao deixou o programa para tras' }
           if (Test-Path $atalho) { throw 'A desinstalacao deixou o atalho para tras' }
 
       - name: Guardar o instalador
